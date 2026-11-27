@@ -74,7 +74,7 @@
  
 --- a/agent/conncheck.c
 +++ b/agent/conncheck.c
-@@ -2244,6 +2244,116 @@
+@@ -2244,6 +2244,123 @@
    }
  }
  
@@ -111,6 +111,8 @@
 +    "relay-background", "ready" };
 +  const gboolean ready = status >= READY_STATUS_RELAY_BACKGROUND;
 +  const gint64 now = g_get_monotonic_time ();
++  const guint remote_candidates = g_slist_length (component->remote_candidates);
++  guint total_pairs = 0, failed_pairs = 0;
 +  guint candidates = 0, shown = 0, background_direct = 0;
 +  GString *text;
 +  GSList *i;
@@ -142,6 +144,9 @@
 +
 +    if (p->component_id != component->id)
 +      continue;
++    total_pairs++;
++    if (p->state == NICE_CHECK_FAILED)
++      failed_pairs++;
 +    triggered = g_slist_find (agent->triggered_check_queue, p) != NULL;
 +    direct_background = priv_relay_upgrade_active (agent, component) &&
 +        priv_is_direct_upgrade (component, p);
@@ -178,8 +183,10 @@
 +    g_string_append_c (text, '}');
 +  }
 +  g_string_append_printf (text,
-+      "; candidates=%u omitted=%u background_direct=%u",
-+      candidates, candidates - shown, background_direct);
++      "; remote_candidates=%u total_pairs=%u failed_pairs=%u"
++      " candidates=%u omitted=%u background_direct=%u",
++      remote_candidates, total_pairs, failed_pairs, candidates,
++      candidates - shown, background_direct);
 +  agent_signal_ice_check_status (agent, stream->id, component->id, text->str);
 +  g_string_free (text, TRUE);
 +  component->ready_status = status;
@@ -191,7 +198,7 @@
  /*
   * Updates the check list state for a stream component.
   *
-@@ -2260,6 +2370,7 @@
+@@ -2260,6 +2377,7 @@
  {
    GSList *i;
    guint valid = 0, nominated = 0;
@@ -199,7 +206,7 @@
  
    g_assert (component);
  
-@@ -2271,16 +2382,31 @@
+@@ -2271,16 +2389,31 @@
  	++valid;
  	if (p->nominated == TRUE) {
            ++nominated;
@@ -235,7 +242,7 @@
        /* Continue through the states to give client code a nice
         * logical progression. See http://phabricator.freedesktop.org/D218 for
         * discussion. */
-@@ -2294,6 +2420,10 @@
+@@ -2294,6 +2427,10 @@
        agent_signal_component_state_change (agent, stream->id,
            component->id, NICE_COMPONENT_STATE_READY);
      }

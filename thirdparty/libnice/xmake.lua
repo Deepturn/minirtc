@@ -17,10 +17,13 @@ package("libnice")
     add_patches("0.1.24", path.join(os.scriptdir(), "patches", "direct_peer_0.1.24.patch"),
         "314656b6d7ac276e867be3c308fc6f49255feae0aff9006861b0cd2ec110a774")
     add_patches("0.1.24", path.join(os.scriptdir(), "patches", "relay_ready_0.1.24.patch"),
-        "4da37e42ebe8f02229c704e83e002747b483acca09b0fc7d0c5233783d87c1dc")
+        "6cc01e39131612f709c0a19ae6ef7c322510d54bcb98d92190daa0c12d87a163")
     add_patches("0.1.24", path.join(os.scriptdir(), "patches", "relay_diagnostics_0.1.24.patch"),
         "768eaf00e5e0c9c0a8ca4b00af3a3fba5ce6ec92708ef7904dae4dea388d6981")
-    add_configs("relay_ready_revision", {description = "Nominated relay readiness and blocker diagnostics", default = "2", type = "string", readonly = true})
+    add_patches("0.1.24", path.join(os.scriptdir(), "patches", "turn_distinct_allocations_0.1.24.patch"),
+        "27525f13c641dfc23712ff0f11138385616bf05c6c2eeceba8e92ecb72adb566")
+    add_configs("relay_ready_revision", {description = "Nominated relay readiness and blocker diagnostics", default = "3", type = "string", readonly = true})
+    add_configs("turn_distinct_allocations_revision", {description = "Preserve distinct TURN relay allocations", default = "1", type = "string", readonly = true})
     add_configs("direct_peer_ipv6", {description = "Pinned IPv6 peer and link-local scope", default = true, type = "boolean", readonly = true})
     add_configs("direct_peer", {description = "Pinned LAN peer address boundary", default = true, type = "boolean", readonly = true})
     add_configs("udp_punch_revision", {description = "MiniRTC bounded UDP punch backend", default = "1", type = "string", readonly = true})
